@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/* SearchFlux app. Same system as the marketing site: near-black surfaces,
+   Switzer for text, JetBrains Mono for numbers and data, and lime kept for the
+   brand dot, the user's own numbers and the one primary action on a screen. */
+
+@theme {
+  --color-bg: #0b0c0e;
+  --color-bg2: #101114;
+  --color-bg3: #16181c;
+  --color-line: #1e2025;
+  --color-line2: #2c3037;
+  --color-ink: #edeef0;
+  --color-ink2: #a3a8b1;
+  --color-ink3: #6d737e;
+  --color-lime: #b4f23e;
+  --color-lime-hover: #c6f76a;
+  --color-lime-ink: #0b0c0e;
+  --color-red: #ff8a7a;
+  --color-rival: #5b616c;
+
+  --font-sans: var(--font-switzer), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jbmono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --radius-sm: 3px;
+  --radius: 4px;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  ::selection {
+    background: var(--color-lime);
+    color: var(--color-lime-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Thin rule with corner ticks, borrowed from the marketing site's frame. */
+@utility panel {
+  position: relative;
+  background: var(--color-bg2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+/* Reports print on white so they read well as PDFs for clients. */
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-light,
+  .print-light * {
+    background: transparent !important;
+    color: #111 !important;
+    border-color: #d4d6da !important;
+  }
+  .print-light pre {
+    white-space: pre-wrap;
+    border: 1px solid #d4d6da !important;
+  }
+}
