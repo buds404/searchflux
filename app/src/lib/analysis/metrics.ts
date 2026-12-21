@@ -70,9 +70,15 @@ export function computeMetrics(samples: SampleFacts[], entityKeys: string[], eng
       byDomain.set(d, row);
     }
   }
-  // Outreach list: sites the engines lean on when they recommend rivals and skip you.
+  // Outreach list: sites cited in "rivals but not you" answers clearly more often
+  // than answers in general are. A site that is cited everywhere says little.
+  const rivalOnlyAll = ok.filter((s) => !s.named.some((n) => n.key === "own") && s.named.length > 0).length;
+  const baseline = ok.length ? rivalOnlyAll / ok.length : 0;
   const sources = [...byDomain.values()]
-    .map((r) => ({ ...r, outreach: r.withRivalOnly >= 2 && r.withRivalOnly > r.withOwn }))
+    .map((r) => ({
+      ...r,
+      outreach: r.withRivalOnly >= 2 && r.withRivalOnly > r.withOwn && r.withRivalOnly / r.answers >= baseline + 0.15,
+    }))
     .sort((a, b) => b.answers - a.answers || a.domain.localeCompare(b.domain));
 
   return {

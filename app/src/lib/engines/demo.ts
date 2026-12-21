@@ -121,10 +121,18 @@ export function demoAnswer(
 
   const [minC, maxC] = style.cites;
   const nCites = minC + Math.floor(r() * (maxC - minC + 1));
-  const pool = shuffle(r, [
-    ...THIRD_PARTY,
-    ...entries.filter((e) => !e.own).map((e) => ({ url: `https://${e.domain}/`, title: e.name })),
-  ]);
+  // Each brand has a few sites that tend to favour its rivals. They show up more
+  // when the brand is left out, which is what the outreach list should catch.
+  const leaning = shuffle(rng(`${brand.name}|leaning`), THIRD_PARTY).slice(0, 3);
+  const others = THIRD_PARTY.filter((t) => !leaning.includes(t));
+  const pool = [
+    ...(includeOwn ? [] : shuffle(r, leaning).filter(() => r() < 0.8)),
+    ...shuffle(r, [
+      ...others,
+      ...(includeOwn ? leaning.filter(() => r() < 0.3) : []),
+      ...entries.filter((e) => !e.own).map((e) => ({ url: `https://${e.domain}/`, title: e.name })),
+    ]),
+  ];
   const citations = pool.slice(0, nCites).map((c) => ({ url: c.url, title: c.title }));
   if (includeOwn && r() < style.ownSite) citations.push({ url: `https://${brand.domain}/`, title: brand.name });
 

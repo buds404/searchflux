@@ -20,7 +20,7 @@ const FIX_LABEL = {
 
 export default async function OverviewPage({ params }: PageProps<"/brands/[id]">) {
   const { id } = await params;
-  const { brand, active, latest, trend, metrics, fixes } = await getOverview(id);
+  const { brand, active, latest, failed, trend, metrics, fixes } = await getOverview(id);
   const scan = startScan.bind(null, brand.id);
   const promptText = new Map(brand.prompts.map((p) => [p.id, p.text]));
   const compName = new Map(brand.competitors.map((c) => [c.id, c.name]));
@@ -38,11 +38,17 @@ export default async function OverviewPage({ params }: PageProps<"/brands/[id]">
       {!active && <ScanButton action={scan} primary={!latest} label={latest ? "Run again" : "Run first scan"} />}
     </div>
   );
+  const failNote = failed && !active && (
+    <p role="alert" className="mt-4 rounded-sm border border-red/30 bg-red/5 px-3 py-2 text-[13px] text-red">
+      The last scan failed: {failed.error ?? "unknown error"}
+    </p>
+  );
 
   if (!metrics || !latest) {
     return (
       <>
         {head}
+        {failNote}
         <div className="mt-6">
           {active ? (
             <RunProgress completed={active.completed} planned={active.planned} demo={brand.demo} />
@@ -74,6 +80,7 @@ export default async function OverviewPage({ params }: PageProps<"/brands/[id]">
   return (
     <>
       {head}
+      {failNote}
       {active && (
         <div className="mt-4">
           <RunProgress completed={active.completed} planned={active.planned} demo={brand.demo} />
@@ -90,13 +97,16 @@ export default async function OverviewPage({ params }: PageProps<"/brands/[id]">
               <p className="mt-2 text-[13px] text-ink2">
                 Named in <span className="num text-ink">{metrics.own.overall.hits}</span> of{" "}
                 <span className="num text-ink">{metrics.own.overall.total}</span> answers
-                {delta != null && (
-                  <span className="num ml-2 text-ink3">
-                    {delta > 0 ? "+" : ""}
-                    {delta} pts vs last scan
-                  </span>
-                )}
               </p>
+              {delta != null && (
+                <p className="mt-1 text-[12px] text-ink3">
+                  <span className="num">
+                    {delta > 0 ? "+" : ""}
+                    {delta}
+                  </span>{" "}
+                  points since the last scan
+                </p>
+              )}
             </div>
             <Trend points={trend.map((t) => t.rate)} className="hidden sm:block" />
           </div>

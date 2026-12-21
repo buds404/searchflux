@@ -7,7 +7,7 @@ export default async function BrandLayout({ children, params }: LayoutProps<"/br
   const { brand } = await getBrand(id);
   return (
     <>
-      <div className="border-b border-line pt-8">
+      <div className="border-b border-line pt-8 print:hidden">
         <div className="no-print mb-3 text-[13px] text-ink3">
           <Link href="/brands" className="hover:text-ink2">
             Brands

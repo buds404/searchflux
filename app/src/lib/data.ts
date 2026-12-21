@@ -61,6 +61,7 @@ export async function getOverview(brandId: string) {
     const runs = await tx.run.findMany({ where: { brandId }, orderBy: { createdAt: "desc" }, take: 12 });
     const active = runs.find((r) => r.status === "queued" || r.status === "running") ?? null;
     const latest = runs.find((r) => r.status === "done") ?? null;
+    const failed = runs[0]?.status === "failed" ? runs[0] : null;
 
     // Mention rate per finished run, oldest first, for the trend line.
     const trend = await Promise.all(
@@ -76,11 +77,11 @@ export async function getOverview(brandId: string) {
         }),
     );
 
-    if (!latest) return { brand, active, latest, trend, metrics: null, fixes: [] };
+    if (!latest) return { brand, active, latest, failed, trend, metrics: null, fixes: [] };
     const facts = await loadFacts(tx, { runId: latest.id });
     const metrics = computeMetrics(facts, brand.competitors.map((c) => c.id), latest.engines);
     const fixes = await tx.fix.findMany({ where: { runId: latest.id }, orderBy: { rank: "asc" } });
-    return { brand, active, latest, trend, metrics, fixes };
+    return { brand, active, latest, failed, trend, metrics, fixes };
   });
 }
 

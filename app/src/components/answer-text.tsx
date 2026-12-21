@@ -15,7 +15,7 @@ export function AnswerText({ text, own, rivals }: { text: string; own: string; r
         i % 2 === 1 ? (
           <mark
             key={i}
-            className={part.toLowerCase() === ownLower ? "rounded-[2px] bg-lime/15 px-0.5 text-lime" : "rounded-[2px] bg-ink3/20 px-0.5 text-ink"}
+            className={part.toLowerCase() === ownLower ? "rounded-[2px] bg-lime/15 text-lime" : "rounded-[2px] bg-ink3/20 text-ink"}
           >
             {part}
           </mark>

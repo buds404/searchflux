@@ -76,9 +76,12 @@ begin
     if not exists (select 1 from public.samples s where s.id = new.sample_id and s.brand_id = new.brand_id) then
       raise exception '% row does not belong to this brand', tg_table_name;
     end if;
-    if tg_table_name = 'mentions' and new.competitor_id is not null
-       and not exists (select 1 from public.competitors c where c.id = new.competitor_id and c.brand_id = new.brand_id) then
-      raise exception 'competitor does not belong to this brand';
+    -- Nested: plpgsql may evaluate both sides of an AND, and citations has no competitor_id.
+    if tg_table_name = 'mentions' then
+      if new.competitor_id is not null
+         and not exists (select 1 from public.competitors c where c.id = new.competitor_id and c.brand_id = new.brand_id) then
+        raise exception 'competitor does not belong to this brand';
+      end if;
     end if;
   elsif tg_table_name = 'fixes' then
     if not exists (select 1 from public.runs r where r.id = new.run_id and r.brand_id = new.brand_id) then
