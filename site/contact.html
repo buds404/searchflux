@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact | SearchFlux</title>
+<meta name="claude:search" content="Contact page for SearchFlux, an AI search visibility service, with a form for name, email, topic and message. Dark page with a single lime accent.">
+<meta name="description" content="Contact SearchFlux about early access, privacy requests or questions.">
+<meta name="theme-color" content="#0B0C0E">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://searchflux.netlify.app/contact.html">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="index.html" rel="home" aria-label="SearchFlux home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M52.38 26.92 A21 21 0 1 1 37.08 11.62" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><circle cx="46.85" cy="17.15" r="4.4" class="dot"/></svg>
+      <span>searchflux</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html#runs">Sampling</a>
+      <a href="index.html#engines">Engines</a>
+      <a href="index.html#sources">Citations</a>
+      <a href="index.html#fixes">Fixes</a>
+      <a href="index.html#roadmap">Roadmap</a>
+    </nav>
+    <a class="btn btn-sm" href="index.html#access">Request access</a>
+  </div>
+</header>
+
+<main class="legal wrap">
+<div class="legal-in">
+<h1>Contact SearchFlux</h1>
+<p>Questions about early access, a privacy request or anything about these pages. We reply by email.</p>
+<p data-contact-alt hidden>You can also email us at <a href="contact.html">this address</a>.</p>
+<form class="form" name="contact" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" data-done="Thanks. We got your message and will reply by email." novalidate>
+  <input type="hidden" name="form-name" value="contact">
+  <p class="hp"><label>Leave this empty <input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+  <label for="c-name">Your name</label>
+  <input id="c-name" name="name" type="text" autocomplete="name" required maxlength="120" data-check="required">
+  <label for="c-email">Email</label>
+  <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="254" data-check="email">
+  <label for="c-topic">Topic</label>
+  <select id="c-topic" name="topic">
+    <option>General question</option>
+    <option>Early access</option>
+    <option>Privacy or data request</option>
+    <option>Terms and Conditions</option>
+  </select>
+  <label for="c-msg">Message</label>
+  <textarea id="c-msg" name="message" required maxlength="4000" data-check="required"></textarea>
+  <button class="btn" type="submit">Send message</button>
+  <p class="consent">We use these details only to answer you. See the <a href="privacy.html">Privacy Policy</a>.</p>
+  <p class="form-msg" role="status"></p>
+</form>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="index.html" aria-label="Back to top">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M52.38 26.92 A21 21 0 1 1 37.08 11.62" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><circle cx="46.85" cy="17.15" r="4.4" class="dot"/></svg>
+        <span>searchflux</span>
+      </a>
+      <p>Visibility in an ever-changing search landscape.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Legal">
+      <a href="terms.html">Terms and Conditions</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="contact.html" data-contact>Contact</a>
+    </nav>
+    <p class="small muted foot-fine">&copy; 2026 SearchFlux. ChatGPT, Perplexity, Gemini and Google AI Overviews are trademarks of their owners. SearchFlux is not affiliated with them.</p>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SearchFlux | See how AI search talks about your brand</title>
+<meta name="claude:search" content="Landing page for SearchFlux, an AI search visibility platform that checks how ChatGPT, Perplexity, Gemini and Google AI Overviews mention a brand. Visitors can replay sampled AI answers, filter mention rates by engine, see which sites the engines cite and preview fix drafts. Dark near-black design with a single electric lime accent and square instrument-panel details, like a premium analytics product site.">
+<meta name="description" content="SearchFlux asks ChatGPT, Perplexity, Gemini and Google AI Overviews the questions your buyers ask, measures how often your brand is named, shows who gets cited instead, and drafts the fixes.">
+<meta name="theme-color" content="#0B0C0E">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://searchflux.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SearchFlux">
+<meta property="og:url" content="https://searchflux.netlify.app/">
+<meta property="og:title" content="SearchFlux | See how AI search talks about your brand">
+<meta property="og:description" content="Track how often ChatGPT, Perplexity, Gemini and Google AI Overviews name your brand, who they cite instead, and get the fixes drafted.">
+<meta property="og:image" content="https://searchflux.netlify.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SearchFlux logo with the line: See how often AI search recommends your brand.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="brand" href="#top" rel="home" aria-label="SearchFlux home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M52.38 26.92 A21 21 0 1 1 37.08 11.62" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><circle cx="46.85" cy="17.15" r="4.4" class="dot"/></svg>
+      <span>searchflux</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#runs">Sampling</a>
+      <a href="#engines">Engines</a>
+      <a href="#sources">Citations</a>
+      <a href="#fixes">Fixes</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+    <a class="btn btn-sm" href="#access">Request access</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- 1. Opening -->
+<div class="hero-wrap"><div class="hero-band" aria-hidden="true"></div>
+<section class="hero wrap">
+  <div class="hero-copy">
+    <h1>See how often AI search recommends your brand.</h1>
+    <p class="lede">SearchFlux puts the questions your buyers ask to ChatGPT, Perplexity, Gemini and Google AI Overviews, several times each, every week. You see how often you&rsquo;re named, who gets named instead, and the fixes, already drafted.</p>
+    <div class="cta">
+      <a class="btn" href="#access">Request early access</a>
+      <a class="link" href="#how">See how it works</a>
+    </div>
+    <p class="hero-meta"><span>Phase 1 early access</span><span>4 AI engines</span><span>3 to 5 runs per prompt</span></p>
+  </div>
+
+  <figure class="sampler hud" aria-labelledby="sampler-cap">
+    <div class="s-head">
+      <div class="s-prompt">
+        <span class="label">Buyer prompt</span>
+        <div class="chips" role="radiogroup" aria-label="Choose a prompt" id="prompts"></div>
+      </div>
+      <div class="s-rate" aria-live="polite">
+        <span class="big"><span id="rate">0</span><small>%</small></span>
+        <span class="label" id="rate-note">of answers name Ledgerly</span>
+      </div>
+    </div>
+
+    <div class="grid" id="grid" role="group" aria-label="Answers by engine and run. Use arrow keys to move between answers."></div>
+
+    <div class="s-foot">
+      <button class="play" id="play" type="button" aria-label="Replay the runs">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" fill="currentColor"/></svg>
+        <span>Replay runs</span>
+      </button>
+      <div class="scrub">
+        <label for="seek" class="sr">Runs shown</label>
+        <input id="seek" type="range" min="1" max="5" step="1" value="5">
+        <div class="ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+      </div>
+    </div>
+
+    <div class="answer" id="answer" aria-live="polite"></div>
+    <figcaption id="sampler-cap" class="note">Sample data. Ledgerly, its rivals and every site named on this page are made up. Select any square to read that answer.</figcaption>
+  </figure>
+</section>
+
+</div>
+
+<!-- 2. Why sampling -->
+<section class="sec runs" id="runs">
+  <div class="wrap runs-in">
+    <h2>Ask once and you get a coin toss.</h2>
+    <div class="runs-body">
+      <p>AI answers change every time you ask. The same question can name you on Monday and skip you on Tuesday, so a single screenshot proves very little.</p>
+      <p>SearchFlux runs every prompt three to five times on each engine and reports a <strong>mention rate</strong>: the share of answers that name you. One lucky answer can&rsquo;t skew it.</p>
+    </div>
+    <p class="sr" id="toss-l">Five runs of the selected prompt on ChatGPT</p>
+    <ol class="toss" id="toss" aria-labelledby="toss-l"></ol>
+  </div>
+</section>
+
+<!-- 3. How it works -->
+<section class="sec" id="how"><div class="wrap how">
+  <h2>From your domain to a weekly list of fixes.</h2>
+  <ol class="flow">
+    <li><b>Onboard</b><span>Add your domain and up to a few competitors. We suggest the prompts your buyers are likely to ask, and you edit the list.</span></li>
+    <li><b>Crawl</b><span>Your site is read so answers can be checked against what you actually say about pricing, features and who you&rsquo;re for.</span></li>
+    <li><b>Monitor</b><span>Each prompt runs on every engine, several times, through their search-enabled APIs.</span></li>
+    <li><b>Analyze</b><span>Mentions, ranking position, competitors and every cited source are pulled out of each answer.</span></li>
+    <li><b>Recommend</b><span>The fixes most likely to move your mention rate are ranked, with drafts attached.</span></li>
+    <li><b>Re-run</b><span>Checks repeat on a schedule, so you can see whether a fix changed anything.</span></li>
+  </ol>
+</div>
+</section>
+
+<!-- 4. Try it: engines -->
+<section class="sec" id="engines">
+  <div class="wrap engines">
+    <div class="eng-copy">
+      <h2>Each engine ranks you differently.</h2>
+      <p>Showing up on ChatGPT tells you little about Gemini. Pick an engine and the comparison recalculates from the demo&rsquo;s sample answers.</p>
+      <div class="chips" role="radiogroup" aria-label="Filter by engine" id="engine-filter"></div>
+    </div>
+    <div class="eng-chart">
+      <div class="bars" id="bars"></div>
+      <p class="note" id="bars-note"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Citations -->
+<section class="sec" id="sources"><div class="wrap sources">
+  <div class="src-copy head-row">
+    <h2>See which sites the engines trust.</h2>
+    <p>AI answers lean on a short list of outside sites. SearchFlux logs every citation and flags the sites that cite your rivals but rarely mention you. Those become your outreach list.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="src-table">
+      <thead><tr><th scope="col">Cited source</th><th scope="col">Answers citing it</th><th scope="col">Names Ledgerly</th></tr></thead>
+      <tbody id="src-rows"></tbody>
+    </table>
+    <p class="note">Computed from the sample answers above. Rows in lime are the outreach list.</p>
+  </div>
+</div>
+</section>
+
+<!-- 6. Hallucination watch -->
+<section class="sec watch" id="watch">
+  <div class="wrap watch-in">
+    <div class="watch-foot">
+      <h2>Catch it when AI gets your facts wrong.</h2>
+      <p>Hallucination watch compares what engines claim with what your site says, and points to the page the error probably came from. It arrives in phase 2.</p>
+    </div>
+    <div class="claim hud">
+      <div class="claim-row">
+        <span class="who">Gemini said</span>
+        <p>“Ledgerly's Pro plan costs <mark class="bad">₱349 a month</mark>.”</p>
+      </div>
+      <div class="claim-row">
+        <span class="who">Your pricing page says</span>
+        <p>“Pro, <mark class="good">₱299 a month</mark>, billed monthly.”</p>
+      </div>
+      <div class="claim-src">
+        <span class="muted">Likely source</span>
+        <code>tallyguide.example/ledgerly-review</code><span class="muted">updated 14 months ago</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Fix drafts + autopilot -->
+<section class="sec" id="fixes"><div class="wrap fixes">
+  <div class="fix-copy">
+    <h2>Every fix arrives drafted.</h2>
+    <p>Each recommendation comes with the work done: the FAQ answer, the schema markup or the comparison page. You decide how much SearchFlux does on its own.</p>
+    <div class="levels" role="radiogroup" aria-label="Autopilot level" id="levels"></div>
+  </div>
+  <div class="fix-card hud" id="fix-card" aria-live="polite"></div>
+</div>
+</section>
+
+<!-- 8. The record -->
+<section class="sec record" id="record">
+  <div class="wrap record-in">
+    <figure class="rec-fig"><figcaption class="sr">Example of a stored run</figcaption><pre class="rec hud" id="rec"></pre></figure>
+    <div>
+      <h2>Every answer is kept.</h2>
+      <p>Each run stores the prompt, engine, time, raw answer and citations. When a number moves, you can open the answers behind it, and so can your client.</p>
+      <p>Reports also export in a light layout for PDF and print.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Roadmap -->
+<section class="sec" id="roadmap"><div class="wrap roadmap">
+  <h2>What ships, and when.</h2>
+  <ol class="phases">
+    <li class="now">
+      <h3>Phase 1 <span>Early access</span></h3>
+      <ul>
+        <li>Onboarding with suggested buyer prompts</li>
+        <li>Tracking on ChatGPT, Perplexity, Gemini and Google AI Overviews</li>
+        <li>Competitor and citation comparison</li>
+        <li>Weekly report with the top five fixes, drafted</li>
+      </ul>
+    </li>
+    <li>
+      <h3>Phase 2 <span>Next</span></h3>
+      <ul>
+        <li>Google Search Console and Bing integration</li>
+        <li>Hallucination watch</li>
+        <li>Publishing to WordPress and Webflow</li>
+      </ul>
+    </li>
+    <li>
+      <h3>Phase 3 <span>Later</span></h3>
+      <ul>
+        <li>White-label reports for agencies</li>
+        <li>Public API</li>
+      </ul>
+    </li>
+  </ol>
+</div>
+</section>
+
+<!-- 10. Early access -->
+<section class="sec access" id="access">
+  <div class="wrap access-in">
+    <div>
+      <h2>Get your first visibility check.</h2>
+      <p>Early access opens with phase 1. Leave your work email and website. When your spot opens, we run your first check and send you the report.</p>
+    </div>
+    <form class="form" id="form" name="early-access" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" data-done="Thanks. You are on the early access list. We will email you when your spot opens." novalidate>
+      <input type="hidden" name="form-name" value="early-access">
+      <p class="hp"><label>Leave this empty <input type="text" name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <label for="f-email">Work email</label>
+      <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="254" data-check="email" placeholder="you@company.com">
+      <label for="f-domain">Your website</label>
+      <input id="f-domain" name="website" type="text" inputmode="url" autocomplete="url" required maxlength="253" data-check="domain" placeholder="company.com">
+      <button class="btn" type="submit">Request access</button>
+      <p class="consent">We use your email and website only to contact you about early access. See the <a href="privacy.html">Privacy Policy</a>.</p>
+      <p class="form-msg" id="form-msg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="#top" aria-label="Back to top">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M52.38 26.92 A21 21 0 1 1 37.08 11.62" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/><circle cx="46.85" cy="17.15" r="4.4" class="dot"/></svg>
+        <span>searchflux</span>
+      </a>
+      <p>Visibility in an ever-changing search landscape.</p>
+    </div>
+    <nav class="foot-nav" aria-label="Legal">
+      <a href="terms.html">Terms and Conditions</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="contact.html" data-contact>Contact</a>
+    </nav>
+    <p class="small muted foot-fine">&copy; 2026 SearchFlux. ChatGPT, Perplexity, Gemini and Google AI Overviews are trademarks of their owners. SearchFlux is not affiliated with them.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="site.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+[build]
+  publish = "site"
+
+# Security headers are in site/_headers. Pretty URLs map /terms to terms.html.
+[build.processing.html]
+  pretty_urls = true
