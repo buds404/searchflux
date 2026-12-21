@@ -231,7 +231,11 @@ input[type="range"] { width: 100%; accent-color: var(--lime); height: 28px; marg
 .flow::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 1px; background: var(--line2); }
 .flow li { position: relative; padding: var(--s6) var(--s5) 0 0; display: grid; gap: var(--s2); align-content: start; }
 .flow li::before { content: ""; position: absolute; left: 0; top: 0; width: 11px; height: 11px; transform: rotate(45deg) scale(.8); background: var(--bg); border: 1px solid var(--ink3); }
-.flow li:last-child::before { background: var(--lime); border-color: var(--lime); }
+.flow li::before { transition: background .5s ease, border-color .5s ease; }
+.flow b { transition: color .5s ease; }
+.flow li.on::before { background: var(--lime); border-color: var(--lime); }
+.flow li:not(.on) b { color: var(--ink2); }
+.flow:not(.cycling) li b { color: var(--ink); }
 .flow b { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
 .flow span { font-size: 15px; color: var(--ink2); line-height: 1.55; }
 @media (max-width: 960px) {
