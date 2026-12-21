@@ -253,16 +253,43 @@
 }`;
   }
 
-  // ---- 3. How it works: light each step in turn while the section is in view ----
+  // ---- 3. How it works: a lime line travels to each step, then fills its diamond ----
   {
     const flow = document.querySelector('.flow');
     const steps = flow ? [...flow.children] : [];
-    let i = -1, t = null;
-    const tick = () => { steps.forEach(s => s.classList.remove('on')); i = (i + 1) % steps.length; steps[i].classList.add('on'); };
     if (steps.length && !reduce && 'IntersectionObserver' in window) {
+      const bar = document.createElement('span');
+      bar.className = 'flow-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      flow.appendChild(bar);
+      let i = -1, t = null, fillT = null;
+      const across = () => getComputedStyle(flow).gridTemplateColumns.split(' ').length > 1;
+      const reach = n => across() ? steps[n].offsetLeft + 5 : steps[n].offsetTop;
+      const setBar = (px, animate) => {
+        bar.classList.toggle('still', !animate);
+        bar.style.transform = across() ? `scaleX(${px / flow.clientWidth})` : `scaleY(${px / flow.clientHeight})`;
+        bar.classList.toggle('down', !across());
+      };
+      const light = n => {
+        steps.forEach(s => s.classList.remove('cur'));
+        steps[n].classList.add('on', 'cur');
+      };
+      const tick = () => {
+        clearTimeout(fillT);
+        i = (i + 1) % steps.length;
+        if (i === 0) {
+          steps.forEach(s => s.classList.remove('on', 'cur'));
+          setBar(reach(0), false);
+          void bar.offsetWidth;
+          light(0);
+        } else {
+          setBar(reach(i), true);
+          fillT = setTimeout(() => light(i), 650);
+        }
+      };
       new IntersectionObserver(es => {
         const vis = es.some(e => e.isIntersecting);
-        if (vis && !t) { flow.classList.add('cycling'); tick(); t = setInterval(tick, 1400); }
+        if (vis && !t) { flow.classList.add('cycling'); tick(); t = setInterval(tick, 1600); }
         if (!vis && t) { clearInterval(t); t = null; }
       }, { threshold: .3 }).observe(flow);
     }
