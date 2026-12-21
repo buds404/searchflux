@@ -25,7 +25,7 @@
   ];
 
   // Deterministic generator, so every visitor sees the same sample.
-  let seed = 58;
+  let seed = 24;
   const rnd = () => {
     seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -48,7 +48,7 @@
     for (let r = 0; r < RUNS; r++) {
       let named = BRANDS.filter(b => rnd() < ODDS[engine][b] + (pi === 1 && b === 'Tallybook' ? .3 : 0));
       if (!named.length) named = ['Tallybook'];
-      named.sort(() => rnd() - .5);
+      for (let i = named.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [named[i], named[j]] = [named[j], named[i]]; }
       const cites = [];
       while (cites.length < 2) {
         const s = SITES[Math.floor(rnd() * SITES.length)];
@@ -85,7 +85,7 @@
   }
 
   // ---- 1. Sampler ----------------------------------------------------------
-  let P = 0, shown = RUNS, sel = { e: 0, r: 0 }, timer = null;
+  let P = 0, shown = RUNS, sel = { e: 0, r: 0 }, timer = null, fresh = -1, shownRate = 0, rateRaf = 0;
   const grid = $('grid'), seek = $('seek');
 
   function drawGrid() {
@@ -94,7 +94,7 @@
       html += `<span class="eng">${esc(ENGINES[e])}</span>`;
       runs.forEach((x, r) => {
         const hit = x.named.includes(ME);
-        html += `<button type="button" class="cell${hit ? ' hit' : ''}${r >= shown ? ' off' : ''}" data-e="${e}" data-r="${r}" aria-pressed="${sel.e === e && sel.r === r}" aria-label="${esc(ENGINES[e])}, run ${r + 1}: ${hit ? 'names' : 'does not name'} ${ME}"></button>`;
+        html += `<button type="button" class="cell${hit ? ' hit' : ''}${r >= shown ? ' off' : ''}${r === fresh ? ` fresh e${e}` : ''}" data-e="${e}" data-r="${r}" aria-pressed="${sel.e === e && sel.r === r}" aria-label="${esc(ENGINES[e])}, run ${r + 1}: ${hit ? 'names' : 'does not name'} ${ME}"></button>`;
       });
     });
     grid.innerHTML = html;
@@ -104,7 +104,7 @@
     const c = e.target.closest('.cell'); if (!c) return;
     sel = { e: +c.dataset.e, r: +c.dataset.r };
     if (sel.r >= shown) { shown = sel.r + 1; seek.value = shown; }
-    drawGrid(); answer();
+    fresh = -1; drawGrid(); answer();
     grid.querySelector(`[data-e="${sel.e}"][data-r="${sel.r}"]`).focus();
   });
   grid.addEventListener('keydown', e => {
@@ -119,8 +119,18 @@
   function rate() {
     let hit = 0, all = 0;
     DATA[P].forEach(runs => runs.slice(0, shown).forEach(x => { all++; if (x.named.includes(ME)) hit++; }));
-    $('rate').textContent = all ? Math.round(hit / all * 100) : 0;
+    const target = all ? Math.round(hit / all * 100) : 0;
     $('rate-note').textContent = `${hit} of ${all} sample answers name ${ME}`;
+    // Count the percentage toward its new value.
+    cancelAnimationFrame(rateRaf);
+    const from = shownRate, t0 = performance.now(), dur = reduce ? 0 : 420;
+    const step = now => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+      shownRate = Math.round(from + (target - from) * (1 - (1 - k) ** 3));
+      $('rate').textContent = shownRate;
+      if (k < 1) rateRaf = requestAnimationFrame(step);
+    };
+    rateRaf = requestAnimationFrame(step);
   }
 
   function answer() {
@@ -133,19 +143,21 @@
       <div class="cites">Cited: ${x.cites.map(esc).join(', ')}</div>`;
   }
 
-  radios($('prompts'), PROMPTS, 'chip', i => { P = i; stop(); shown = RUNS; seek.value = RUNS; drawGrid(); answer(); toss(); sources(); bars(); }, 0, x => `“${esc(x)}”`);
-  seek.addEventListener('input', () => { stop(); shown = +seek.value; if (sel.r >= shown) sel.r = shown - 1; drawGrid(); answer(); });
+  radios($('prompts'), PROMPTS, 'chip', i => { P = i; stop(); fresh = -1; shown = RUNS; seek.value = RUNS; drawGrid(); answer(); toss(); sources(); bars(); }, 0, x => `“${esc(x)}”`);
+  seek.addEventListener('input', () => { stop(); fresh = -1; shown = +seek.value; if (sel.r >= shown) sel.r = shown - 1; drawGrid(); answer(); });
 
   function stop() { clearInterval(timer); timer = null; }
-  $('play').addEventListener('click', () => {
+  // Reveal the runs one at a time, as if the answers were coming in.
+  function play() {
     stop();
-    if (reduce) { shown = RUNS; seek.value = RUNS; drawGrid(); return; }
-    shown = 1; seek.value = 1; sel.r = 0; drawGrid(); answer();
+    if (reduce) { shown = RUNS; seek.value = RUNS; fresh = -1; drawGrid(); answer(); return; }
+    shown = 1; seek.value = 1; sel.r = 0; fresh = 0; drawGrid(); answer();
     timer = setInterval(() => {
-      if (shown >= RUNS) return stop();
-      shown++; seek.value = shown; sel.r = shown - 1; drawGrid(); answer();
-    }, 750);
-  });
+      if (shown >= RUNS) { fresh = -1; return stop(); }
+      shown++; fresh = shown - 1; seek.value = shown; sel.r = shown - 1; drawGrid(); answer();
+    }, 700);
+  }
+  $('play').addEventListener('click', play);
 
   // ---- 2. Coin toss (ChatGPT, current prompt) ------------------------------
   function toss() {
@@ -156,13 +168,24 @@
   }
 
   // ---- 4. Engine filter bars (all prompts) ----------------------------------
-  let E = -1;
+  let E = -1, barsSeen = false;
+  function fillBars() {
+    const fills = document.querySelectorAll('#bars .fl');
+    void $('bars').offsetWidth; // start from zero so the change animates
+    fills.forEach(f => { f.style.width = f.dataset.w + '%'; });
+  }
+  if ('IntersectionObserver' in window) {
+    const barsIo = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting)) { barsSeen = true; fillBars(); barsIo.disconnect(); }
+    }, { threshold: .35 });
+    barsIo.observe($('bars'));
+  } else barsSeen = true;
   function bars() {
     const pool = DATA.flatMap(p => p.filter((_, e) => E < 0 || e === E).flat());
     const rows = BRANDS.map(b => ({ b, v: Math.round(pool.filter(x => x.named.includes(b)).length / pool.length * 100) }))
       .sort((a, c) => c.v - a.v);
     $('bars').innerHTML = rows.map(r => `<div class="bar-row${r.b === ME ? ' me' : ''}"><span class="nm">${esc(r.b)}</span><span class="tr"><span class="fl" data-w="${r.v}"></span></span><span class="vl">${r.v}%</span></div>`).join('');
-    requestAnimationFrame(() => document.querySelectorAll('#bars .fl').forEach(f => { f.style.width = f.dataset.w + '%'; }));
+    if (barsSeen) fillBars();
     $('bars-note').textContent = `Share of ${pool.length} sampled answers naming each brand, ${E < 0 ? 'all engines' : ENGINES[E]}, ${PROMPTS.length} prompts × ${RUNS} runs. Sample data.`;
   }
   radios($('engine-filter'), ['All engines', ...ENGINES], 'chip', i => { E = i - 1; bars(); });
@@ -230,5 +253,6 @@
 }`;
   }
 
-  drawGrid(); answer(); toss(); bars(); sources(); fix(1);
+  toss(); bars(); sources(); fix(1);
+  if (reduce) { drawGrid(); answer(); } else { shown = 0; seek.value = 1; drawGrid(); answer(); setTimeout(play, 500); }
 }
