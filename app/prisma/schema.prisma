@@ -1,0 +1,217 @@
+// SearchFlux data model.
+//
+// Every table carries brand_id (or is the brand itself). Row-level security
+// policies in the migrations limit each row to the brand's owner, and the app
+// runs every query as the signed-in user (see src/lib/db.ts), so one tenant can
+// never read another tenant's rows even if a query forgets a filter.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EngineId {
+  gemini
+  openai
+  perplexity
+  aio
+}
+
+enum RunStatus {
+  queued
+  running
+  done
+  failed
+}
+
+enum RunTrigger {
+  manual
+  scheduled
+}
+
+enum SampleStatus {
+  ok
+  error
+  rate_limited
+}
+
+enum PromptSource {
+  suggested
+  custom
+}
+
+enum FixKind {
+  comparison_page
+  faq
+  schema
+  outreach
+  content
+}
+
+enum FixStatus {
+  open
+  approved
+  dismissed
+}
+
+model Brand {
+  id            String       @id @default(uuid()) @db.Uuid
+  ownerId       String       @map("owner_id") @db.Uuid
+  name          String
+  domain        String
+  category      String
+  audience      String       @default("")
+  description   String       @default("")
+  engines       EngineId[]   @default([gemini, openai, perplexity, aio])
+  /// Demo brands get generated sample answers instead of calling any API.
+  demo          Boolean      @default(true)
+  runsPerPrompt Int          @default(3) @map("runs_per_prompt")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  competitors   Competitor[]
+  prompts       Prompt[]
+  runs          Run[]
+  samples       Sample[]
+  mentions      Mention[]
+  citations     Citation[]
+  fixes         Fix[]
+
+  @@index([ownerId])
+  @@map("brands")
+}
+
+model Competitor {
+  id       String    @id @default(uuid()) @db.Uuid
+  brandId  String    @map("brand_id") @db.Uuid
+  name     String
+  domain   String
+  brand    Brand     @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  mentions Mention[]
+
+  @@index([brandId])
+  @@map("competitors")
+}
+
+model Prompt {
+  id        String       @id @default(uuid()) @db.Uuid
+  brandId   String       @map("brand_id") @db.Uuid
+  text      String
+  intent    String       @default("discovery")
+  source    PromptSource @default(suggested)
+  active    Boolean      @default(true)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  brand     Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  samples   Sample[]
+
+  @@index([brandId])
+  @@map("prompts")
+}
+
+/// One scan: every active prompt, on every chosen engine, N times.
+model Run {
+  id         String     @id @default(uuid()) @db.Uuid
+  brandId    String     @map("brand_id") @db.Uuid
+  status     RunStatus  @default(queued)
+  trigger    RunTrigger @default(manual)
+  engines    EngineId[]
+  runsPerPrompt Int     @map("runs_per_prompt")
+  planned    Int        @default(0)
+  completed  Int        @default(0)
+  costMicros Int        @default(0) @map("cost_micros")
+  error      String?
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  startedAt  DateTime?  @map("started_at") @db.Timestamptz(3)
+  finishedAt DateTime?  @map("finished_at") @db.Timestamptz(3)
+  brand      Brand      @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  samples    Sample[]
+  fixes      Fix[]
+
+  @@index([brandId, createdAt(sort: Desc)])
+  @@map("runs")
+}
+
+/// One question put to one engine once. Stored verbatim so any number on
+/// the dashboard can be traced back to the answers behind it.
+model Sample {
+  id         String       @id @default(uuid()) @db.Uuid
+  brandId    String       @map("brand_id") @db.Uuid
+  runId      String       @map("run_id") @db.Uuid
+  promptId   String       @map("prompt_id") @db.Uuid
+  engine     EngineId
+  model      String
+  simulated  Boolean      @default(false)
+  attempt    Int
+  query      String
+  askedAt    DateTime     @map("asked_at") @db.Timestamptz(3)
+  latencyMs  Int          @map("latency_ms")
+  status     SampleStatus
+  answer     String       @default("")
+  error      String?
+  costMicros Int          @default(0) @map("cost_micros")
+  brand      Brand        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  run        Run          @relation(fields: [runId], references: [id], onDelete: Cascade)
+  prompt     Prompt       @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  mentions   Mention[]
+  citations  Citation[]
+
+  @@unique([runId, promptId, engine, attempt])
+  @@index([brandId, askedAt(sort: Desc)])
+  @@map("samples")
+}
+
+/// A brand or competitor named in an answer. position is 1 for whoever is
+/// named first in that answer.
+model Mention {
+  id           String      @id @default(uuid()) @db.Uuid
+  brandId      String      @map("brand_id") @db.Uuid
+  sampleId     String      @map("sample_id") @db.Uuid
+  competitorId String?     @map("competitor_id") @db.Uuid
+  isOwn        Boolean     @map("is_own")
+  position     Int
+  snippet      String
+  brand        Brand       @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  sample       Sample      @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+  competitor   Competitor? @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+
+  @@index([sampleId])
+  @@index([brandId])
+  @@map("mentions")
+}
+
+model Citation {
+  id       String @id @default(uuid()) @db.Uuid
+  brandId  String @map("brand_id") @db.Uuid
+  sampleId String @map("sample_id") @db.Uuid
+  url      String
+  domain   String
+  title    String @default("")
+  position Int
+  brand    Brand  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  sample   Sample @relation(fields: [sampleId], references: [id], onDelete: Cascade)
+
+  @@index([sampleId])
+  @@index([brandId, domain])
+  @@map("citations")
+}
+
+model Fix {
+  id        String    @id @default(uuid()) @db.Uuid
+  brandId   String    @map("brand_id") @db.Uuid
+  runId     String    @map("run_id") @db.Uuid
+  rank      Int
+  kind      FixKind
+  title     String
+  why       String
+  evidence  String
+  draft     String
+  status    FixStatus @default(open)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  brand     Brand     @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  run       Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([brandId, runId])
+  @@map("fixes")
+}
